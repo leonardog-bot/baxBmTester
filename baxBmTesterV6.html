@@ -1,0 +1,1655 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <base href="./">
+
+  <meta charset="UTF-8">
+  <meta content="IE=Edge" http-equiv="X-UA-Compatible">
+  <meta name="viewport"
+    content="width=device-width, initial-scale=0.9, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="description" content="Probador de WebChat sobre webchatcore.">
+
+  <!-- iOS meta tags & icons -->
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black">
+  <meta name="apple-mobile-web-app-title" content="bax">
+
+  <title>Probador WebChat — bax</title>
+
+  <style>
+    /* ── Palette themes ── switched per channel via <html data-palette="…"> */
+    :root,
+    :root[data-palette="teal"] {
+      --accent: #12909e;
+      --accent-dark: #0c6675;
+      --accent-deep: #0a5866;
+      --glow-rgb: 18, 144, 158;
+      --start-bg: linear-gradient(160deg, #052027 0%, #0a3540 55%, #07303a 100%);
+      --chat-bottom: #d3ede7;
+      --input-border: #dfe7e4;
+      --attach-hover: #eafaf8;
+    }
+
+    :root[data-palette="orange"] {
+      --accent: #fb8b2e;
+      --accent-dark: #c2530a;
+      --accent-deep: #9e3f06;
+      --glow-rgb: 251, 139, 46;
+      --start-bg: linear-gradient(160deg, #241206 0%, #3a1f0c 55%, #2c1608 100%);
+      --chat-bottom: #ffe3c9;
+      --input-border: #eddccb;
+      --attach-hover: #fff1e3;
+    }
+
+    :root[data-palette="lila"] {
+      --accent: #a06ce6;
+      --accent-dark: #6c3fb5;
+      --accent-deep: #58309a;
+      --glow-rgb: 160, 108, 230;
+      --start-bg: linear-gradient(160deg, #191030 0%, #2a1a4d 55%, #201338 100%);
+      --chat-bottom: #e9dcfb;
+      --input-border: #e2d8f2;
+      --attach-hover: #f3ecff;
+    }
+
+    :root[data-palette="rose"] {
+      --accent: #e0569b;
+      --accent-dark: #a83271;
+      --accent-deep: #8f2a60;
+      --glow-rgb: 224, 86, 155;
+      --start-bg: linear-gradient(160deg, #2a0a1c 0%, #3d1230 55%, #2c0c22 100%);
+      --chat-bottom: #fbdcec;
+      --input-border: #f0d8e6;
+      --attach-hover: #fdeef6;
+    }
+
+    *,
+    *::before,
+    *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      /* Prevent browsers from auto-scaling text on HiDPI / OS-scale > 100% */
+      -webkit-text-size-adjust: none;
+      text-size-adjust: none;
+    }
+
+    html,
+    body {
+      width: 100%;
+      height: 100%;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    /* ── Phone shell ──
+       --base scales every dimension proportionally so the phone fills
+       the viewport (minus a 10 px gap on each side / top-bottom).
+       min() picks the tighter constraint (height vs width).          */
+    .phone {
+      --base: min(calc((100vh - 20px) / 812), calc((100vw - 20px) / 375));
+      position: relative;
+      width: calc(var(--base) * 375);
+      height: calc(var(--base) * 812);
+      background: linear-gradient(160deg, #2c2c2e 0%, #1c1c1e 100%);
+      border-radius: calc(var(--base) * 30);
+      flex-shrink: 0;
+      box-shadow:
+        inset 0 0 0 1px #4a4a4c,
+        0 0 0 2px #111,
+        0 0 0 5px #2a2a2c,
+        0 40px 100px rgba(0, 0, 0, 0.85),
+        0 0 60px rgba(var(--glow-rgb), 0.10);
+    }
+
+    /* Left side buttons (mute + volume up/down) */
+    .phone-btn {
+      position: absolute;
+      left: calc(var(--base) * -5);
+      width: calc(var(--base) * 5);
+      background: linear-gradient(90deg, #111, #2e2e2e);
+      border-radius: 3px 0 0 3px;
+    }
+
+    .phone-btn-mute {
+      top: calc(var(--base) * 140);
+      height: calc(var(--base) * 28);
+    }
+
+    .phone-btn-vol-up {
+      top: calc(var(--base) * 192);
+      height: calc(var(--base) * 52);
+    }
+
+    .phone-btn-vol-dn {
+      top: calc(var(--base) * 258);
+      height: calc(var(--base) * 52);
+    }
+
+    /* Right side button (power/sleep) */
+    .phone-btn-power {
+      position: absolute;
+      right: calc(var(--base) * -5);
+      top: calc(var(--base) * 192);
+      width: calc(var(--base) * 5);
+      height: calc(var(--base) * 72);
+      background: linear-gradient(270deg, #111, #2e2e2e);
+      border-radius: 0 3px 3px 0;
+    }
+
+    /* Notch */
+    .phone-notch {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(var(--base) * 160);
+      height: calc(var(--base) * 34);
+      background: #1c1c1e;
+      border-radius: 0 0 calc(var(--base) * 6) calc(var(--base) * 6);
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: calc(var(--base) * 10);
+    }
+
+    .phone-camera {
+      width: calc(var(--base) * 12);
+      height: calc(var(--base) * 12);
+      background: radial-gradient(circle at 35% 35%, #2a3a5a, #111);
+      border-radius: 50%;
+      border: 1.5px solid #333;
+    }
+
+    .phone-speaker-notch {
+      width: calc(var(--base) * 56);
+      height: calc(var(--base) * 4);
+      background: #3a3a3a;
+      border-radius: 2px;
+    }
+
+    /* Home indicator */
+    .phone-home-bar {
+      position: absolute;
+      bottom: calc(var(--base) * 10);
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(var(--base) * 130);
+      height: calc(var(--base) * 5);
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 3px;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    /* Screen — the webchat app renders here */
+    #phone-screen {
+      position: absolute;
+      top: calc(var(--base) * 36);
+      left: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 0 0 calc(var(--base) * 30) calc(var(--base) * 30);
+      overflow: hidden;
+      background: #eef0f4;
+    }
+
+    /* White status-bar strip that sits above the app canvas */
+    .phone-status-bar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(var(--base) * 36);
+      background: #ffffff;
+      z-index: 10;
+      pointer-events: none;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 calc(var(--base) * 18) calc(var(--base) * 5);
+      font-size: calc(var(--base) * 11);
+      font-weight: 600;
+      color: #111;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      letter-spacing: 0.01em;
+      border-radius: calc(var(--base) * 30) calc(var(--base) * 30) 0 0;
+    }
+
+    .phone-status-bar .sb-time {
+      flex: 0 0 auto;
+      padding-right: calc(var(--base) * 4);
+    }
+
+    .phone-status-bar .sb-icons {
+      display: flex;
+      align-items: center;
+      gap: calc(var(--base) * 5);
+    }
+
+    .phone-status-bar svg {
+      width: calc(var(--base) * 15);
+      height: calc(var(--base) * 11);
+      fill: #111;
+      display: block;
+    }
+
+    .phone-status-bar .sb-battery svg {
+      width: calc(var(--base) * 22);
+      height: calc(var(--base) * 11);
+    }
+
+    /* ── The webchat app itself ── */
+    #app {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      font-size: 15px;
+      color: #1c1c1e;
+    }
+
+    .view {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .view[hidden] {
+      display: none;
+    }
+
+    /* ── Start view ── */
+    #start-view {
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 28px 26px;
+      background: var(--start-bg);
+      color: #fff;
+    }
+
+    .brand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 34px;
+    }
+
+    .brand-logo {
+      width: 76px;
+      height: 76px;
+      border-radius: 22px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 30px;
+      letter-spacing: -0.02em;
+      color: #fff;
+      box-shadow: 0 12px 30px rgba(var(--glow-rgb), 0.45);
+    }
+
+    .brand h1 {
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      font-size: 13px;
+      opacity: 0.7;
+      max-width: 240px;
+      line-height: 1.4;
+    }
+
+    .field {
+      width: 100%;
+      max-width: 300px;
+      text-align: left;
+      margin-bottom: 18px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.65;
+      margin-bottom: 8px;
+    }
+
+    .field input {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .field input::placeholder {
+      color: rgba(255, 255, 255, 0.4);
+    }
+
+    .field input:focus {
+      border-color: var(--accent);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .field select {
+      width: 100%;
+      padding: 14px 40px 14px 16px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      background-color: rgba(255, 255, 255, 0.07);
+      color: #fff;
+      font-size: 16px;
+      outline: none;
+      cursor: pointer;
+      appearance: none;
+      -webkit-appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%23ffffff'%3E%3Cpath d='M7 10l5 5 5-5z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      background-size: 20px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+
+    .field select:focus {
+      border-color: var(--accent);
+      background-color: rgba(255, 255, 255, 0.12);
+    }
+
+    .field select option {
+      color: #111;
+    }
+
+    .btn-primary {
+      width: 100%;
+      max-width: 300px;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.1s, box-shadow 0.15s, opacity 0.15s;
+      box-shadow: 0 10px 24px rgba(var(--glow-rgb), 0.4);
+    }
+
+    .btn-primary:hover {
+      box-shadow: 0 12px 30px rgba(var(--glow-rgb), 0.55);
+    }
+
+    .btn-primary:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .start-note {
+      margin-top: 18px;
+      font-size: 12px;
+      line-height: 1.5;
+      opacity: 0.75;
+      max-width: 300px;
+    }
+
+    /* Recent baids */
+    .recent-baids {
+      width: 100%;
+      max-width: 300px;
+      text-align: left;
+      margin-top: 22px;
+    }
+
+    .recent-baids[hidden] {
+      display: none;
+    }
+
+    .recent-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      opacity: 0.55;
+      margin-bottom: 9px;
+    }
+
+    .recent-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 6px 6px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 13px;
+      max-width: 100%;
+      transition: background 0.12s;
+    }
+
+    .chip:hover {
+      background: rgba(255, 255, 255, 0.15);
+    }
+
+    .chip .chip-text {
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 210px;
+    }
+
+    .chip .chip-remove {
+      border: none;
+      background: none;
+      color: #fff;
+      opacity: 0.5;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .chip .chip-remove:hover {
+      opacity: 1;
+    }
+
+    .start-error {
+      margin-top: 16px;
+      max-width: 300px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      padding: 11px 13px;
+      border-radius: 12px;
+      background: rgba(255, 87, 87, 0.16);
+      border: 1px solid rgba(255, 120, 120, 0.4);
+      color: #ffd7d7;
+    }
+
+    .start-error[hidden] {
+      display: none;
+    }
+
+    /* ── Chat view ── */
+    #chat-view {
+      background: linear-gradient(180deg, #ffffff 0%, #ffffff 45%, var(--chat-bottom) 100%);
+    }
+
+    .chat-header {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 14px;
+      background: linear-gradient(135deg, var(--accent-dark) 0%, var(--accent) 100%);
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15);
+      z-index: 2;
+    }
+
+    .chat-back {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 22px;
+      line-height: 1;
+      cursor: pointer;
+      padding: 2px 4px;
+      opacity: 0.9;
+    }
+
+    .chat-back:hover {
+      opacity: 1;
+    }
+
+    .chat-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+
+    .chat-title {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .chat-title .name {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .chat-title .status {
+      font-size: 12px;
+      opacity: 0.85;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff6b6b;
+      transition: background 0.2s;
+    }
+
+    .status-dot.online {
+      background: #4ade80;
+    }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px 14px 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .row {
+      display: flex;
+      max-width: 100%;
+    }
+
+    .row.me {
+      justify-content: flex-end;
+    }
+
+    .row.bot {
+      justify-content: flex-start;
+      align-items: flex-end;
+    }
+
+    /* Response-time badge shown next to each bot message (and live while waiting). */
+    .msg-time {
+      flex-shrink: 0;
+      margin: 0 0 3px 7px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #9aa7ae;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bubble {
+      max-width: 80%;
+      padding: 10px 13px;
+      border-radius: 18px;
+      font-size: 14.5px;
+      line-height: 1.4;
+      word-wrap: break-word;
+      overflow-wrap: anywhere;
+      box-shadow: 0 1px 1px rgba(0, 0, 0, 0.06);
+    }
+
+    .row.bot .bubble {
+      background: #fff;
+      color: #1c1c1e;
+      border-bottom-left-radius: 5px;
+    }
+
+    .row.me .bubble {
+      background: linear-gradient(145deg, var(--accent), var(--accent-deep));
+      color: #fff;
+      border-bottom-right-radius: 5px;
+    }
+
+    .bubble strong {
+      font-weight: 700;
+    }
+
+    .bubble em {
+      font-style: italic;
+    }
+
+    .bubble a {
+      color: inherit;
+      text-decoration: underline;
+    }
+
+    .bubble img,
+    .bubble video {
+      max-width: 100%;
+      border-radius: 12px;
+      margin-top: 6px;
+      display: block;
+    }
+
+    .bubble audio {
+      margin-top: 6px;
+      width: 220px;
+      max-width: 100%;
+    }
+
+    .bubble .file-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    /* Option pills / buttons */
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-top: 8px;
+    }
+
+    .opt {
+      padding: 8px 14px;
+      border-radius: 16px;
+      border: 1.5px solid var(--accent);
+      background: #fff;
+      color: var(--accent-dark);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+    }
+
+    .opt:hover {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    /* Typing indicator */
+    .typing .bubble {
+      display: inline-flex;
+      gap: 4px;
+      padding: 13px 15px;
+    }
+
+    .typing .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #b8b8c0;
+      animation: blink 1.3s infinite both;
+    }
+
+    .typing .dot:nth-child(2) {
+      animation-delay: 0.2s;
+    }
+
+    .typing .dot:nth-child(3) {
+      animation-delay: 0.4s;
+    }
+
+    @keyframes blink {
+
+      0%,
+      60%,
+      100% {
+        opacity: 0.3;
+      }
+
+      30% {
+        opacity: 1;
+      }
+    }
+
+    /* Composer */
+    .composer {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 12px;
+      background: transparent;
+    }
+
+    .composer input {
+      flex: 1;
+      padding: 11px 15px;
+      border: 1px solid var(--input-border);
+      border-radius: 20px;
+      background: #fff;
+      font-size: 15px;
+      outline: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .composer input:focus {
+      border-color: var(--accent);
+      background: #fff;
+    }
+
+    .composer .send {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+    }
+
+    .composer .send:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .composer .attach {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 50%;
+      background: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+      transition: background 0.15s;
+    }
+
+    .composer .attach:hover {
+      background: var(--attach-hover);
+    }
+
+    .composer .attach:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .composer .attach svg {
+      width: 20px;
+      height: 20px;
+      fill: var(--accent-dark);
+    }
+
+    .bubble .attachment {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 14px;
+    }
+
+    .bubble .attachment .att-icon {
+      font-size: 18px;
+      line-height: 1;
+    }
+
+    .composer .send svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff;
+    }
+
+    /* Mobile: render the app edge-to-edge with no phone chrome. */
+    @media (max-width: 900px),
+    (pointer: coarse) {
+
+      html,
+      body {
+        display: block;
+        background: #000;
+        overflow: hidden;
+        position: fixed;
+        width: 100%;
+        height: 100%;
+      }
+
+      .phone {
+        --base: 1;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        width: 100%;
+        height: 100dvh;
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
+      }
+
+      #phone-screen {
+        top: 0;
+        border-radius: 0;
+      }
+
+      .phone-btn,
+      .phone-btn-power,
+      .phone-notch,
+      .phone-status-bar,
+      .phone-home-bar {
+        display: none;
+      }
+
+      .chat-header {
+        padding-top: max(12px, env(safe-area-inset-top));
+      }
+
+      .composer {
+        padding-bottom: max(10px, env(safe-area-inset-bottom));
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="phone">
+    <!-- Left side buttons -->
+    <div class="phone-btn phone-btn-mute"></div>
+    <div class="phone-btn phone-btn-vol-up"></div>
+    <div class="phone-btn phone-btn-vol-dn"></div>
+    <!-- Right side power button -->
+    <div class="phone-btn-power"></div>
+    <!-- Notch with camera + speaker -->
+    <div class="phone-notch">
+      <div class="phone-camera"></div>
+      <div class="phone-speaker-notch"></div>
+    </div>
+
+    <!-- Screen: our webchat app renders inside this div -->
+    <div id="phone-screen">
+      <div id="app">
+        <!-- ── Start view: single baid field ── -->
+        <section class="view" id="start-view">
+          <div class="brand">
+            <div class="brand-logo">bax</div>
+            <h1>Probador de WebChat</h1>
+            <p>Ingresá tu baid para iniciar una conversación de prueba.</p>
+          </div>
+
+          <div class="field">
+            <label for="channel">Canal</label>
+            <select id="channel"></select>
+          </div>
+
+          <div class="field">
+            <label for="baid">baid</label>
+            <input type="text" id="baid" autocomplete="off" spellcheck="false" required>
+          </div>
+
+          <button class="btn-primary" id="start-btn">Iniciar chat</button>
+
+          <div class="start-error" id="start-error" hidden></div>
+
+          <div class="recent-baids" id="recent-baids" hidden>
+            <div class="recent-label">Recientes</div>
+            <div class="recent-chips" id="recent-chips"></div>
+          </div>
+
+          <p class="start-note">
+            El baid se envía como variable inicial <code>baid</code> al crear la instancia de webchatcore.
+          </p>
+        </section>
+
+        <!-- ── Chat view ── -->
+        <section class="view" id="chat-view" hidden>
+          <header class="chat-header">
+            <button class="chat-back" id="back-btn" title="Volver">&#8249;</button>
+            <div class="chat-avatar">bax</div>
+            <div class="chat-title">
+              <div class="name" id="chat-name">Asistente</div>
+              <div class="status">
+                <span class="status-dot" id="status-dot"></span>
+                <span id="status-text">Conectando…</span>
+              </div>
+            </div>
+          </header>
+
+          <div class="messages" id="messages"></div>
+
+          <div class="composer">
+            <input type="file" id="file-input" multiple hidden>
+            <button class="attach" id="attach-btn" title="Adjuntar archivo" disabled>
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z" />
+              </svg>
+            </button>
+            <input type="text" id="composer-input" placeholder="Escribí un mensaje…" autocomplete="off" disabled>
+            <button class="send" id="send-btn" title="Enviar" disabled>
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+              </svg>
+            </button>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- White status bar to cover the notch area -->
+    <div class="phone-status-bar">
+      <span class="sb-time" id="sb-clock">9:41</span>
+      <span class="sb-icons">
+        <!-- Signal bars -->
+        <svg viewBox="0 0 17 12" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="8" width="3" height="4" rx="0.5" />
+          <rect x="4.5" y="5.5" width="3" height="6.5" rx="0.5" />
+          <rect x="9" y="3" width="3" height="9" rx="0.5" />
+          <rect x="13.5" y="0" width="3" height="12" rx="0.5" />
+        </svg>
+        <!-- WiFi -->
+        <svg viewBox="0 0 16 12" xmlns="http://www.w3.org/2000/svg">
+          <path d="M8 9.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3z" />
+          <path d="M3.5 6.2A6.5 6.5 0 0 1 8 4.5c1.7 0 3.3.65 4.5 1.7l1.1-1.3A8.2 8.2 0 0 0 8 3a8.2 8.2 0 0 0-5.6 2.9l1.1 1.3z" />
+          <path d="M0.5 3.2A10.5 10.5 0 0 1 8 0c2.9 0 5.5 1.1 7.5 3.2l-1.1 1.2A8.8 8.8 0 0 0 8 1.7 8.8 8.8 0 0 0 1.6 4.4L0.5 3.2z" />
+        </svg>
+        <!-- Battery -->
+        <span class="sb-battery">
+          <svg viewBox="0 0 24 12" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="1" width="21" height="10" rx="2" stroke="#111" stroke-width="1.2" fill="none" />
+            <rect x="21.5" y="3.5" width="2" height="5" rx="1" fill="#111" />
+            <rect x="1.5" y="2.5" width="15" height="7" rx="1" fill="#111" />
+          </svg>
+        </span>
+      </span>
+    </div>
+
+    <!-- Home indicator bar -->
+    <div class="phone-home-bar"></div>
+  </div>
+
+  <!-- WebChat Core library (public build — no local dependencies) -->
+  <script src="https://storage.googleapis.com/m-infra.appspot.com/public/botmaker/webchatcore/webchatcore-v1.6.js"></script>
+
+  <script>
+    // ─────────────────────────────────────────────────────────────
+    // CONFIG — available webchat channels. Each has its own token and
+    // colour palette. The dropdown shows `orquestador` (what the user knows).
+    // Optional URL overrides: ?channel=<webchatId>, ?token=<jwt>, ?baid=<value>.
+    // ─────────────────────────────────────────────────────────────
+    const CHANNELS = [
+      {
+        orquestador: 'Orquestador BAX - Pre prd',
+        webchat: 'BAX - BM',
+        webchatId: '58B6N3WLHO',
+        palette: 'teal',
+        token: 'eyJhbGciOiJSUzI1NiJ9.eyJidXNpbmVzc0lkIjoiUExCV1g1WFlHUTJCM0dQN0lOOFEiLCJ3ZWJjaGF0SWQiOiI1OEI2TjNXTEhPIiwic3RhYmxlIjoic3RhYmxlMyIsInNndGVtcCI6InNnNCIsIndlYmNoYXRWZXJzaW9uIjoiMS4wLjAiLCJpYXQiOjE3ODM5NjkwMzcsImlzcyI6ImJvdG1ha2VyLXdlYmNoYXRjb3JlIiwiZXhwIjoxOTQxNjQ5MDM3fQ.Ep9WZ4syAQqUR8857ubsuMvh5znqx5T7EbcTZZ2ysexF8npdznnDB8chFyx-xcwrzVvPt0w8XTF_TDZJF7kkgmwhjbyPZ4HojJPqsoZTL8AJfQjKIpdTgtNoP2qB99EY3YPnxRK2n_Ha5jDO3rHISFauoLVz0dl1daqMWkdZas2_uCZNUy7RlDGwFfnGZaq4rnOk6FB5-Q6-2DnXiu_5ehhlpZ7JTuopztaHUoWuFUuHSiLoZ3WAU_PmrBS5_00fg3Sf8ldjQHblH8gjiWbgXMVVrK79ku1aftRwLZ_ZsVlxFoPEQFh4ZnDYqCNXuf9iBBWda5nqcx0lr3esjlnuSA'
+      },
+      {
+        orquestador: 'Orq - BAX TEST GCBA 2',
+        webchat: 'Test Migracion',
+        webchatId: 'UTN7EH2CTN',
+        palette: 'orange',
+        token: 'eyJhbGciOiJSUzI1NiJ9.eyJidXNpbmVzc0lkIjoiUExCV1g1WFlHUTJCM0dQN0lOOFEiLCJ3ZWJjaGF0SWQiOiJVVE43RUgyQ1ROIiwic3RhYmxlIjoic3RhYmxlMyIsInNndGVtcCI6InNnNCIsIndlYmNoYXRWZXJzaW9uIjoiMS4wLjAiLCJpYXQiOjE3ODQzMTQ5NTksImlzcyI6ImJvdG1ha2VyLXdlYmNoYXRjb3JlIiwiZXhwIjoxOTQxOTk0OTU5fQ.OhEn3iNL_Xh08V2Nw9SU_vnJzbRvSXSTgFyLw1L-wGCtJZU1tXC8vrotJJGv_mCz_PD9_COYfL09dngLOeLAFjATTSrsFRhyVsinjTju1f8cq9Fnh97uiu6KQkv7NrYbsxgokVisn5xJIsfnlNLLMQUPBdkIZy-skwhOcyKkCDZl5oJdYKiIoEtU_zYvXp2l7SgdEptzqRBGYOZal2q8bs1tmG0NnD5koBVe-7QlrcyEjEZ3tzt2JQCzYKfxn1c_Xld9GKaHJxEmmSKQZNnIiRCVHShD_vdigBR_ouOcfqNElt53L1bwkAN7pz7-lBDlN_uiWF8UAbTprrHVjX9r5w'
+      },
+      {
+        orquestador: 'Orq - BAX TEST GCBA',
+        webchat: 'BAX - App',
+        webchatId: 'O1SX0HK3J4',
+        palette: 'lila',
+        token: 'eyJhbGciOiJSUzI1NiJ9.eyJidXNpbmVzc0lkIjoiUExCV1g1WFlHUTJCM0dQN0lOOFEiLCJ3ZWJjaGF0SWQiOiJPMVNYMEhLM0o0Iiwic3RhYmxlIjoic3RhYmxlMyIsInNndGVtcCI6InNnNCIsIndlYmNoYXRWZXJzaW9uIjoiMS4wLjAiLCJpYXQiOjE3ODQ5MTY3MTMsImlzcyI6ImJvdG1ha2VyLXdlYmNoYXRjb3JlIiwiZXhwIjo0OTM4NTE2NzEzfQ.huPUwX66bt6--RoOTHfCoTk_oFXndtBbKb43DtEkxE9DT_GV70whmz-sYokNdjsw5ysLcwndVFdalBE-FucI_-t35k9an6vqMYDlKzcYTCx309-Fd-M2cw6aVmmxZDCLaUTxIKVd3jkLjn8ow7Tmo28M4UTMqhXZQDkhgkgYrs1wpKohFI9NYLZLdygEVGNRWVieOZFohF8OLI2fMphoE7dl5mXYK8dgQU3jqrA9f_b5cFSegRbxryyOmsH43K2LCc2ljmbKeqWpZnjNFRlyHoBtqzDqQHge6BhyO_ksbEAJqK60TCZf4MwOAi-oQ1ZwtPFV5mGTSYdT9e4sFkwbZQ'
+      },
+      {
+        orquestador: 'died_bench',
+        webchat: 'BAX - Bench',
+        webchatId: 'KTP1CMRHLG',
+        palette: 'rose',
+        token: 'eyJhbGciOiJSUzI1NiJ9.eyJidXNpbmVzc0lkIjoiUExCV1g1WFlHUTJCM0dQN0lOOFEiLCJ3ZWJjaGF0SWQiOiJLVFAxQ01SSExHIiwic3RhYmxlIjoic3RhYmxlMyIsInNndGVtcCI6InNnNCIsIndlYmNoYXRWZXJzaW9uIjoiMS4wLjAiLCJpYXQiOjE3ODUzNDAxMTEsImlzcyI6ImJvdG1ha2VyLXdlYmNoYXRjb3JlIiwiZXhwIjo0OTM4OTQwMTExfQ.el5prd0RKj-1oBI6CFG-ZeI_7yJnpSfBNoRLDDcl-JP8V7L5zPsghduiGcG_OLO4NQuNhHAm8hFcMuHj5ZcOu9LxnBhyEyoslEB7ZnQaPyUeP9zp6JcxA4kLac47CKReIRck59oX6gH5qhWSMoRNDe474Ptp001EfTUCpGD4i3BZf85FEYQDRkR1PHpSALvsMLVDPf8AVYbfPCYCaeuenoPbYrDNEdi7-HcHTvCu6eKXX4dB61-VAli5qPxHyzwTbMb5bHshv0sVZO88ecGehbcG5Tk9sfkC_lTZXV5FAT5cX9IlQ8mxpcvF1x4pL2yyB60xKGj74Yuv7YTxIpwTGw'
+      }
+    ];
+
+    // Name of the init variable the baid is stored under.
+    const INIT_VAR_NAME = 'BAXid';
+
+    // Display name shown in the chat header (overridden per channel on connect).
+    const BOT_NAME = 'Asistente';
+
+    // localStorage key for the last selected channel (by webchatId).
+    const CHANNEL_KEY = 'baxbm:lastChannel';
+
+    // Placeholders that represent media rather than literal text.
+    const MEDIA_PLACEHOLDERS = ['__image__', '__file__', '__audio__', '__video__'];
+
+    // ── Resolve optional overrides from URL params ──
+    const params = new URLSearchParams(window.location.search);
+    const prefillBaid = (params.get('baid') || '').trim();
+    const channelParam = (params.get('channel') || '').trim();
+    const tokenOverride = (params.get('token') || '').trim();
+
+    // ── DOM refs ──
+    const startView = document.getElementById('start-view');
+    const chatView = document.getElementById('chat-view');
+    const baidInput = document.getElementById('baid');
+    const startBtn = document.getElementById('start-btn');
+    const startError = document.getElementById('start-error');
+    const backBtn = document.getElementById('back-btn');
+    const messagesEl = document.getElementById('messages');
+    const composerInput = document.getElementById('composer-input');
+    const sendBtn = document.getElementById('send-btn');
+    const chatName = document.getElementById('chat-name');
+    const statusDot = document.getElementById('status-dot');
+    const statusText = document.getElementById('status-text');
+    const attachBtn = document.getElementById('attach-btn');
+    const fileInput = document.getElementById('file-input');
+    const recentWrap = document.getElementById('recent-baids');
+    const recentChips = document.getElementById('recent-chips');
+    const channelSelect = document.getElementById('channel');
+
+    let webChatCore = null;
+    let myCustomerId = null;
+    let typingEl = null;
+    let typingTimer = null;
+    let waitStart = null;      // performance.now() when the user last sent (to time the bot reply)
+    let liveTimer = null;      // interval that updates the live seconds counter
+    const seenIds = new Set(); // de-dupe messages by _id_
+
+    chatName.textContent = BOT_NAME;
+    if (prefillBaid) baidInput.value = prefillBaid;
+
+    // ── Helpers ──
+    function showError(msg) {
+      startError.textContent = msg;
+      startError.hidden = false;
+    }
+
+    function clearError() {
+      startError.hidden = true;
+      startError.textContent = '';
+    }
+
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text == null ? '' : String(text);
+      return div.innerHTML;
+    }
+
+    // Minimal WhatsApp-style formatting: *bold*, _italic_, newlines and http(s) links.
+    // URLs are linkified first and kept out of the markdown pass, so that
+    // underscores/asterisks inside a URL path (e.g. .../public_code_actions/...)
+    // are never mistaken for markdown and don't break the link.
+    function formatText(text) {
+      const urlRe = /(https?:\/\/[^\s<]+)/g;
+      let out = '';
+      let last = 0;
+      let m;
+      while ((m = urlRe.exec(text)) !== null) {
+        out += formatInline(text.slice(last, m.index));
+        // Peel trailing punctuation that is almost never part of the URL
+        // (e.g. a sentence-ending "." or a wrapping ")") and render it as text.
+        const [url, trail] = splitTrailingPunct(m[0]);
+        const href = escapeHtml(url).replace(/"/g, '&quot;');
+        out += `<a href="${href}" target="_blank" rel="noopener">${escapeHtml(url)}</a>`;
+        out += escapeHtml(trail);
+        last = m.index + m[0].length;
+      }
+      out += formatInline(text.slice(last));
+      return out;
+    }
+
+    // Split a matched URL into [cleanUrl, trailingPunctuation]. Sentence
+    // punctuation / quotes are always peeled; closing brackets only when
+    // unbalanced (so a link like .../Foo_(bar) keeps its parenthesis).
+    function splitTrailingPunct(url) {
+      const openerOf = { ')': '(', ']': '[', '}': '{' };
+      let trail = '';
+      while (url.length) {
+        const ch = url[url.length - 1];
+        if (".,;:!?¿¡\"'«»".includes(ch)) {
+          // sentence punctuation / quotes -> always peel
+        } else if (ch in openerOf) {
+          const opens = url.split(openerOf[ch]).length - 1;
+          const closes = url.split(ch).length - 1;
+          if (closes <= opens) break; // balanced -> part of the URL
+        } else {
+          break;
+        }
+        trail = ch + trail;
+        url = url.slice(0, -1);
+      }
+      return [url, trail];
+    }
+
+    // Inline markdown (bold/italic) + newlines for a plain, URL-free fragment.
+    // Markers only apply at word boundaries (WhatsApp-style): the opening marker
+    // must follow start/space/punctuation and the enclosed text must not begin or
+    // end with a space. This keeps snake_case, IDs and literal * / _ intact
+    // (e.g. user_id_actual, REF_2024_0001, "2 * 3 * 4", "a*b*c").
+    function formatInline(fragment) {
+      let html = escapeHtml(fragment);
+      html = html.replace(
+        /(^|[^\p{L}\p{N}*_])\*(\S(?:[^*\n]*?\S)?)\*(?=[^\p{L}\p{N}*_]|$)/gu,
+        '$1<strong>$2</strong>'
+      );
+      html = html.replace(
+        /(^|[^\p{L}\p{N}*_])_(\S(?:[^_\n]*?\S)?)_(?=[^\p{L}\p{N}*_]|$)/gu,
+        '$1<em>$2</em>'
+      );
+      html = html.replace(/\n/g, '<br>');
+      return html;
+    }
+
+    function scrollToBottom() {
+      messagesEl.scrollTop = messagesEl.scrollHeight;
+    }
+
+    function setConnected(connected) {
+      statusDot.classList.toggle('online', connected);
+      statusText.textContent = connected ? 'En línea' : 'Desconectado';
+      composerInput.disabled = !connected;
+      sendBtn.disabled = !connected;
+      attachBtn.disabled = !connected;
+    }
+
+    function addUserBubble(text) {
+      const row = document.createElement('div');
+      row.className = 'row me';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = formatText(text);
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+      scrollToBottom();
+    }
+
+    // ── Recent baids (persisted in localStorage) ──
+    const RECENT_KEY = 'baxbm:recentBaids';
+    const RECENT_MAX = 8;
+
+    function loadRecents() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(RECENT_KEY) || '[]');
+        return Array.isArray(arr) ? arr.filter((x) => typeof x === 'string' && x) : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function persistRecents(arr) {
+      try {
+        localStorage.setItem(RECENT_KEY, JSON.stringify(arr.slice(0, RECENT_MAX)));
+      } catch (_) {
+        /* storage unavailable (private mode / some file:// setups) -> ignore */
+      }
+    }
+
+    function saveRecent(baid) {
+      const arr = loadRecents().filter((x) => x !== baid);
+      arr.unshift(baid);
+      persistRecents(arr);
+      renderRecents();
+    }
+
+    function removeRecent(baid) {
+      persistRecents(loadRecents().filter((x) => x !== baid));
+      renderRecents();
+    }
+
+    function renderRecents() {
+      const arr = loadRecents();
+      recentChips.innerHTML = '';
+      recentWrap.hidden = arr.length === 0;
+      arr.forEach((baid) => {
+        const chip = document.createElement('div');
+        chip.className = 'chip';
+
+        const text = document.createElement('span');
+        text.className = 'chip-text';
+        text.textContent = baid;
+        text.title = baid;
+        text.addEventListener('click', () => {
+          baidInput.value = baid;
+          start();
+        });
+
+        const remove = document.createElement('button');
+        remove.className = 'chip-remove';
+        remove.type = 'button';
+        remove.innerHTML = '&times;';
+        remove.title = 'Quitar';
+        remove.addEventListener('click', (e) => {
+          e.stopPropagation();
+          removeRecent(baid);
+        });
+
+        chip.appendChild(text);
+        chip.appendChild(remove);
+        recentChips.appendChild(chip);
+      });
+    }
+
+    // ── Channel selector (persisted; also drives the colour palette) ──
+    function currentChannel() {
+      return CHANNELS.find((c) => c.webchatId === channelSelect.value) || CHANNELS[0];
+    }
+
+    function applyPalette(palette) {
+      document.documentElement.dataset.palette = palette || 'teal';
+    }
+
+    function loadLastChannelId() {
+      try { return localStorage.getItem(CHANNEL_KEY) || ''; } catch (_) { return ''; }
+    }
+
+    function saveLastChannelId(id) {
+      try { localStorage.setItem(CHANNEL_KEY, id); } catch (_) { /* ignore */ }
+    }
+
+    function isKnownChannel(id) {
+      return !!id && CHANNELS.some((c) => c.webchatId === id);
+    }
+
+    function populateChannels() {
+      channelSelect.innerHTML = '';
+      CHANNELS.forEach((c) => {
+        const opt = document.createElement('option');
+        opt.value = c.webchatId;
+        opt.textContent = c.orquestador;
+        channelSelect.appendChild(opt);
+      });
+      // Preselect: URL param > last saved > first channel.
+      const saved = loadLastChannelId();
+      channelSelect.value = isKnownChannel(channelParam) ? channelParam
+        : isKnownChannel(saved) ? saved
+          : CHANNELS[0].webchatId;
+      applyPalette(currentChannel().palette);
+    }
+
+    // ── Preloader / "typing" indicator shown while waiting for the server ──
+    function showTyping() {
+      if (typingEl) return;
+      const row = document.createElement('div');
+      row.className = 'row bot typing';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.innerHTML = '<span class="dot"></span><span class="dot"></span><span class="dot"></span>';
+      row.appendChild(bubble);
+      // Live seconds counter that ticks while waiting for the bot.
+      const secs = document.createElement('span');
+      secs.className = 'msg-time';
+      row.appendChild(secs);
+      messagesEl.appendChild(row);
+      typingEl = row;
+      const tick = () => {
+        if (waitStart != null) {
+          secs.textContent = ((performance.now() - waitStart) / 1000).toFixed(1) + 's';
+        }
+      };
+      tick();
+      clearInterval(liveTimer);
+      liveTimer = setInterval(tick, 100);
+      scrollToBottom();
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(hideTyping, 45000); // safety timeout if no reply arrives
+    }
+
+    function hideTyping() {
+      clearTimeout(typingTimer);
+      typingTimer = null;
+      clearInterval(liveTimer);
+      liveTimer = null;
+      if (typingEl) {
+        typingEl.remove();
+        typingEl = null;
+      }
+    }
+
+    // ── File attachments as user input (via webchatcore.sendMedia) ──
+    function addUserFileBubble(file) {
+      const row = document.createElement('div');
+      row.className = 'row me';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      if (file.type.startsWith('image/')) {
+        const img = document.createElement('img');
+        img.src = URL.createObjectURL(file);
+        img.alt = file.name;
+        bubble.appendChild(img);
+      } else {
+        const att = document.createElement('div');
+        att.className = 'attachment';
+        const icon = document.createElement('span');
+        icon.className = 'att-icon';
+        icon.textContent = '📎';
+        const name = document.createElement('span');
+        name.textContent = file.name;
+        att.appendChild(icon);
+        att.appendChild(name);
+        bubble.appendChild(att);
+      }
+
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+      scrollToBottom();
+    }
+
+    function addErrorBubble(text) {
+      const row = document.createElement('div');
+      row.className = 'row bot';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+      bubble.textContent = '⚠️ ' + text;
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+      scrollToBottom();
+    }
+
+    function sendFile(file) {
+      if (!webChatCore || !file) return;
+      addUserFileBubble(file);
+      waitStart = performance.now();
+      showTyping();
+      webChatCore.sendMedia(file).catch((err) => {
+        hideTyping();
+        console.error('sendMedia failed', err);
+        addErrorBubble('No se pudo enviar el archivo.');
+      });
+    }
+
+    // Render a bot message object (as delivered by webchatcore's onMessage
+    // and inside the firstMessages array).
+    function renderBotMessage(msg) {
+      if (!msg) return;
+
+      // Render only messages from the bot/operator side (FROM === "me").
+      // Anything with a different FROM is one of the customer's own messages:
+      // on reconnect (after idle) the server re-sends the full conversation
+      // history, and those come back keyed by the platform-contact-id (not the
+      // internal customer id), so they must NOT be rendered as incoming.
+      // Tolerate stray casing/whitespace just in case.
+      const from = typeof msg.FROM === 'string' ? msg.FROM.trim().toLowerCase() : msg.FROM;
+      if (from && from !== 'me') return;
+
+      // De-dupe (heartbeat / re-delivery can repeat the same message).
+      if (msg._id_) {
+        if (seenIds.has(msg._id_)) return;
+        seenIds.add(msg._id_);
+      }
+
+      const hasText = msg.MESSAGE && !MEDIA_PLACEHOLDERS.includes(msg.MESSAGE);
+      const images = msg.IMAGES_URLS || [];
+      const videos = msg.VIDEOS_URLS || [];
+      const audios = msg.AUDIOS_URLS || [];
+      const files = msg.FILES_URLS || [];
+      const options = msg.OPTIONS || [];
+
+      // Nothing renderable here (e.g. NARRATION_EVENT / typing / system events):
+      // keep the "…" preloader up and wait for the actual reply — do NOT hide it.
+      if (!hasText && !images.length && !videos.length && !audios.length && !files.length && !options.length) {
+        return;
+      }
+
+      // A real, renderable bot message arrived -> stop the preloader now.
+      hideTyping();
+
+      const row = document.createElement('div');
+      row.className = 'row bot';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      if (hasText) {
+        const span = document.createElement('span');
+        span.innerHTML = formatText(msg.MESSAGE);
+        bubble.appendChild(span);
+      }
+
+      images.forEach((url) => {
+        const img = document.createElement('img');
+        img.src = url;
+        img.alt = 'imagen';
+        img.addEventListener('click', () => window.open(url, '_blank', 'noopener'));
+        bubble.appendChild(img);
+      });
+
+      videos.forEach((url) => {
+        const v = document.createElement('video');
+        v.src = url;
+        v.controls = true;
+        bubble.appendChild(v);
+      });
+
+      audios.forEach((url) => {
+        const a = document.createElement('audio');
+        a.src = url;
+        a.controls = true;
+        bubble.appendChild(a);
+      });
+
+      files.forEach((url) => {
+        const link = document.createElement('a');
+        link.href = url;
+        link.target = '_blank';
+        link.rel = 'noopener';
+        link.className = 'file-link';
+        link.textContent = '📎 Descargar archivo';
+        bubble.appendChild(link);
+      });
+
+      if (options.length) {
+        const opts = document.createElement('div');
+        opts.className = 'options';
+        options.forEach((opt) => {
+          if (!opt || opt.value === '' || opt.value == null) return; // skip empty (e.g. element_share)
+          const btn = document.createElement('button');
+          btn.className = 'opt';
+          btn.textContent = opt.value;
+          btn.addEventListener('click', () => handleOption(opt));
+          opts.appendChild(btn);
+        });
+        if (opts.childElementCount) bubble.appendChild(opts);
+      }
+
+      row.appendChild(bubble);
+      // Stamp how long the bot took to reach this message (since the user's last send).
+      if (waitStart != null) {
+        const t = document.createElement('span');
+        t.className = 'msg-time';
+        t.textContent = ((performance.now() - waitStart) / 1000).toFixed(1) + 's';
+        row.appendChild(t);
+      }
+      messagesEl.appendChild(row);
+      scrollToBottom();
+    }
+
+    function handleOption(opt) {
+      switch (opt.itemType) {
+        case 'url':
+          window.open(opt._id_, '_blank', 'noopener');
+          break;
+        case 'phone_number':
+          window.open('tel:' + opt._id_, '_self');
+          break;
+        default:
+          // postback / location / anything else: send the option label as a message.
+          addUserBubble(opt.value);
+          if (webChatCore) {
+            waitStart = performance.now();
+            webChatCore.sendMessage(opt.value);
+            showTyping();
+          }
+      }
+    }
+
+    // ── Start / connect ──
+    async function start() {
+      clearError();
+      const baid = baidInput.value.trim();
+      const channel = currentChannel();
+      const token = (tokenOverride || channel.token || '').trim();
+
+      if (!baid) {
+        showError('Ingresá un baid para continuar.');
+        baidInput.focus();
+        return;
+      }
+      if (!token) {
+        showError('El canal seleccionado no tiene token configurado.');
+        return;
+      }
+
+      // Remember the channel, reflect it in the palette and the header.
+      saveLastChannelId(channel.webchatId);
+      applyPalette(channel.palette);
+      chatName.textContent = channel.orquestador;
+
+      startBtn.disabled = true;
+      startBtn.textContent = 'Conectando…';
+
+      try {
+        webChatCore = await BotmakerWebchatCore.createWithJWT({
+          webchatCoreToken: token,
+          initVars: {
+            [INIT_VAR_NAME]: baid
+          },
+          onConnection: (clientToken, customerId, firstMessages) => {
+            myCustomerId = customerId || null;
+            setConnected(true);
+            (firstMessages || []).forEach(renderBotMessage);
+          },
+          onMessage: (msg) => {
+            renderBotMessage(msg);
+          },
+          onError: () => {
+            setConnected(false);
+          },
+          onDisconnection: () => {
+            setConnected(false);
+          },
+          onClose: () => {
+            setConnected(false);
+          }
+        });
+
+        // Switch to the chat view before init so the connection status is visible.
+        startView.hidden = true;
+        chatView.hidden = false;
+        setConnected(false);
+        statusText.textContent = 'Conectando…';
+
+        await webChatCore.init();
+        saveRecent(baid);
+        composerInput.focus();
+      } catch (err) {
+        // Roll back to the start view on failure.
+        chatView.hidden = true;
+        startView.hidden = false;
+        showError('No se pudo conectar: ' + (err && err.message ? err.message : err));
+        webChatCore = null;
+      } finally {
+        startBtn.disabled = false;
+        startBtn.textContent = 'Iniciar chat';
+      }
+    }
+
+    function sendCurrentMessage() {
+      const text = composerInput.value.trim();
+      if (!text || !webChatCore) return;
+      addUserBubble(text);
+      composerInput.value = '';
+      waitStart = performance.now();
+      try {
+        webChatCore.sendMessage(text);
+        showTyping();
+      } catch (err) {
+        console.error('sendMessage failed', err);
+      }
+      composerInput.focus();
+    }
+
+    function reset() {
+      if (webChatCore) {
+        try { webChatCore.close(); } catch (_) { /* ignore */ }
+        webChatCore = null;
+      }
+      myCustomerId = null;
+      waitStart = null;
+      hideTyping();
+      seenIds.clear();
+      messagesEl.innerHTML = '';
+      composerInput.value = '';
+      fileInput.value = '';
+      chatView.hidden = true;
+      startView.hidden = false;
+      baidInput.focus();
+    }
+
+    // ── Wire up events ──
+    startBtn.addEventListener('click', start);
+    baidInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') start();
+    });
+    backBtn.addEventListener('click', reset);
+    sendBtn.addEventListener('click', sendCurrentMessage);
+    composerInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendCurrentMessage();
+    });
+    attachBtn.addEventListener('click', () => fileInput.click());
+    fileInput.addEventListener('change', () => {
+      Array.from(fileInput.files || []).forEach(sendFile);
+      fileInput.value = ''; // allow re-selecting the same file
+    });
+    channelSelect.addEventListener('change', () => {
+      const ch = currentChannel();
+      applyPalette(ch.palette);
+      saveLastChannelId(ch.webchatId);
+    });
+
+    // Populate channels + restore last selection & palette on load.
+    populateChannels();
+
+    // Render remembered baids on load.
+    renderRecents();
+
+    // ── Phone chrome: live status-bar clock + mobile viewport fix ──
+    (function () {
+      if (window.matchMedia('(max-width: 900px), (pointer: coarse)').matches) {
+        document.querySelector('meta[name="viewport"]').content =
+          'width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content';
+      }
+    })();
+    (function () {
+      function updateClock() {
+        const d = new Date();
+        const h = d.getHours();
+        const m = d.getMinutes();
+        document.getElementById('sb-clock').textContent = h + ':' + (m < 10 ? '0' + m : m);
+      }
+      updateClock();
+      setInterval(updateClock, 10000);
+    })();
+  </script>
+</body>
+
+</html>
