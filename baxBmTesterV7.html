@@ -823,6 +823,429 @@
       fill: #fff;
     }
 
+    /* The mic sits in the send slot and swaps with it depending on whether
+       the input has text (WhatsApp-style). [hidden] needs the extra
+       specificity to beat the display:flex above. */
+    .composer .send[hidden],
+    .composer .mic[hidden] {
+      display: none;
+    }
+
+    .composer .mic {
+      width: 42px;
+      height: 42px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 0.15s;
+    }
+
+    .composer .mic:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .composer .mic svg {
+      width: 20px;
+      height: 20px;
+      fill: #fff;
+    }
+
+    /* ── Recording bar ── replaces the composer controls while recording ── */
+    #recording-bar {
+      display: none;
+      flex: 1;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px 6px 6px;
+      background: #fff;
+      border: 1px solid var(--input-border);
+      border-radius: 24px;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
+    }
+
+    .composer.recording>:not(#recording-bar) {
+      display: none;
+    }
+
+    .composer.recording #recording-bar {
+      display: flex;
+    }
+
+    .rec-cancel {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 50%;
+      background: #f4f6f7;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rec-cancel:hover {
+      background: #ffe3e3;
+    }
+
+    .rec-cancel svg {
+      width: 17px;
+      height: 17px;
+      fill: #8a8a8e;
+    }
+
+    .rec-cancel:hover svg {
+      fill: #d64545;
+    }
+
+    .rec-dot {
+      width: 9px;
+      height: 9px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: #e5484d;
+      animation: rec-pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes rec-pulse {
+
+      0%,
+      100% {
+        opacity: 1;
+      }
+
+      50% {
+        opacity: 0.25;
+      }
+    }
+
+    .rec-time {
+      flex-shrink: 0;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1c1c1e;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Live input level, so it's obvious the mic is actually picking up sound. */
+    .rec-level {
+      flex: 1;
+      min-width: 0;
+      height: 5px;
+      border-radius: 3px;
+      background: #eceff1;
+      overflow: hidden;
+    }
+
+    .rec-level-fill {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-dark));
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.08s linear;
+    }
+
+    .rec-send {
+      width: 38px;
+      height: 38px;
+      flex-shrink: 0;
+      border: none;
+      border-radius: 50%;
+      background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rec-send svg {
+      width: 18px;
+      height: 18px;
+      fill: #fff;
+    }
+
+    /* Location bubble (a location the user sent) */
+    .bubble .location {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 14px;
+      line-height: 1.35;
+    }
+
+    .bubble .location .loc-icon {
+      font-size: 18px;
+      line-height: 1.2;
+    }
+
+    .bubble .location .loc-label {
+      font-weight: 600;
+    }
+
+    .bubble .location .loc-coords {
+      font-size: 12.5px;
+      opacity: 0.85;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .bubble .location .loc-link {
+      font-size: 12.5px;
+      display: inline-block;
+      margin-top: 3px;
+      opacity: 0.9;
+    }
+
+    /* ── Location sheet ──
+       Absolute (not fixed) so it stays inside the simulated phone screen. */
+    #location-sheet {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      background: rgba(0, 0, 0, 0.45);
+    }
+
+    #location-sheet[hidden] {
+      display: none;
+    }
+
+    .sheet-panel {
+      background: #fff;
+      border-radius: 20px 20px 0 0;
+      padding: 16px 16px max(16px, env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 30px rgba(0, 0, 0, 0.25);
+      max-height: 88%;
+      overflow-y: auto;
+      animation: sheet-up 0.18s ease-out;
+    }
+
+    @keyframes sheet-up {
+      from {
+        transform: translateY(100%);
+      }
+
+      to {
+        transform: translateY(0);
+      }
+    }
+
+    .sheet-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .sheet-head h2 {
+      font-size: 16px;
+      font-weight: 700;
+      color: #1c1c1e;
+    }
+
+    .sheet-close {
+      border: none;
+      background: none;
+      font-size: 24px;
+      line-height: 1;
+      color: #8a8a8e;
+      cursor: pointer;
+      padding: 0 4px;
+    }
+
+    .sheet-close:hover {
+      color: #1c1c1e;
+    }
+
+    .sheet-gps {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(145deg, var(--accent), var(--accent-dark));
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(var(--glow-rgb), 0.32);
+      transition: box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .sheet-gps:hover:not(:disabled) {
+      box-shadow: 0 8px 20px rgba(var(--glow-rgb), 0.45);
+    }
+
+    .sheet-gps:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .sheet-sep {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 14px 0;
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a0a6ab;
+    }
+
+    .sheet-sep::before,
+    .sheet-sep::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--input-border);
+    }
+
+    .sheet-manual {
+      display: flex;
+      gap: 8px;
+    }
+
+    .sheet-manual input {
+      flex: 1;
+      min-width: 0;
+      padding: 11px 14px;
+      border: 1px solid var(--input-border);
+      border-radius: 14px;
+      background: #fff;
+      font-size: 14px;
+      outline: none;
+      color: #1c1c1e;
+    }
+
+    .sheet-manual input:focus {
+      border-color: var(--accent);
+    }
+
+    .sheet-manual button {
+      flex-shrink: 0;
+      padding: 0 16px;
+      border: none;
+      border-radius: 14px;
+      background: var(--accent);
+      color: #fff;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .sheet-manual button:hover {
+      background: var(--accent-dark);
+    }
+
+    .sheet-hint {
+      margin-top: 7px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      color: #9aa2a8;
+    }
+
+    .sheet-feedback {
+      margin-top: 11px;
+      font-size: 12.5px;
+      line-height: 1.4;
+      padding: 9px 12px;
+      border-radius: 11px;
+      background: rgba(255, 87, 87, 0.12);
+      border: 1px solid rgba(255, 120, 120, 0.35);
+      color: #b3312f;
+    }
+
+    .sheet-feedback.info {
+      background: rgba(var(--glow-rgb), 0.12);
+      border-color: rgba(var(--glow-rgb), 0.35);
+      color: var(--accent-deep);
+    }
+
+    .sheet-feedback[hidden] {
+      display: none;
+    }
+
+    .sheet-group {
+      margin-top: 16px;
+    }
+
+    .sheet-group[hidden] {
+      display: none;
+    }
+
+    .sheet-group .sheet-label {
+      font-size: 11px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #a0a6ab;
+      margin-bottom: 8px;
+    }
+
+    .sheet-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    /* Light-theme variant of .chip (the start-view chips sit on a dark bg). */
+    .loc-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 7px 7px 7px 12px;
+      border-radius: 14px;
+      background: #f2f4f6;
+      border: 1px solid var(--input-border);
+      color: #1c1c1e;
+      font-size: 13px;
+      max-width: 100%;
+      transition: background 0.12s;
+    }
+
+    .loc-chip:hover {
+      background: var(--attach-hover);
+    }
+
+    .loc-chip.no-remove {
+      padding-right: 12px;
+    }
+
+    .loc-chip .chip-text {
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 190px;
+    }
+
+    .loc-chip .chip-remove {
+      border: none;
+      background: none;
+      color: #1c1c1e;
+      opacity: 0.4;
+      cursor: pointer;
+      font-size: 16px;
+      line-height: 1;
+      padding: 0 4px;
+    }
+
+    .loc-chip .chip-remove:hover {
+      opacity: 1;
+    }
+
     /* Mobile: render the app edge-to-edge with no phone chrome. */
     @media (max-width: 900px),
     (pointer: coarse) {
@@ -947,12 +1370,77 @@
                 <path d="M16.5 6v11.5c0 2.21-1.79 4-4 4s-4-1.79-4-4V5c0-1.38 1.12-2.5 2.5-2.5s2.5 1.12 2.5 2.5v10.5c0 .55-.45 1-1 1s-1-.45-1-1V6H10v9.5c0 1.38 1.12 2.5 2.5 2.5s2.5-1.12 2.5-2.5V5c0-2.21-1.79-4-4-4S7 2.79 7 5v12.5c0 3.04 2.46 5.5 5.5 5.5s5.5-2.46 5.5-5.5V6h-1.5z" />
               </svg>
             </button>
+            <button class="attach" id="location-btn" title="Enviar ubicación" disabled>
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.5a2.5 2.5 0 0 1 0 5z" />
+              </svg>
+            </button>
             <input type="text" id="composer-input" placeholder="Escribí un mensaje…" autocomplete="off" disabled>
-            <button class="send" id="send-btn" title="Enviar" disabled>
+            <button class="send" id="send-btn" title="Enviar" disabled hidden>
               <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                 <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
               </svg>
             </button>
+            <button class="mic" id="mic-btn" title="Grabar audio" disabled>
+              <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11h-2z" />
+              </svg>
+            </button>
+
+            <!-- Shown in place of the controls above while recording -->
+            <div id="recording-bar">
+              <button class="rec-cancel" id="rec-cancel-btn" type="button" title="Descartar">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path
+                    d="M6 19a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z" />
+                </svg>
+              </button>
+              <span class="rec-dot"></span>
+              <span class="rec-time" id="rec-time">0:00</span>
+              <span class="rec-level"><span class="rec-level-fill" id="rec-level-fill"></span></span>
+              <button class="rec-send" id="rec-send-btn" type="button" title="Enviar audio">
+                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <!-- ── Location picker (bottom sheet) ── -->
+          <div id="location-sheet" hidden>
+            <div class="sheet-panel">
+              <div class="sheet-head">
+                <h2>Enviar ubicación</h2>
+                <button class="sheet-close" id="sheet-close-btn" type="button" title="Cerrar">&times;</button>
+              </div>
+
+              <button class="sheet-gps" id="gps-btn" type="button">📍 Usar mi ubicación actual</button>
+
+              <div class="sheet-sep">o simulá una</div>
+
+              <div class="sheet-manual">
+                <input type="text" id="loc-input" autocomplete="off" spellcheck="false"
+                  placeholder="-34.6037, -58.3816 o link de Google Maps">
+                <button id="loc-send-btn" type="button">Enviar</button>
+              </div>
+              <div class="sheet-hint">
+                Acepta coordenadas sueltas o una URL larga de Google Maps (la que tiene <code>@lat,lon</code>).
+              </div>
+
+              <div class="sheet-feedback" id="loc-feedback" hidden></div>
+
+              <div class="sheet-group" id="loc-recent-group" hidden>
+                <div class="sheet-label">Recientes</div>
+                <div class="sheet-chips" id="loc-recent-chips"></div>
+              </div>
+
+              <div class="sheet-group">
+                <div class="sheet-label">Lugares de prueba</div>
+                <div class="sheet-chips" id="loc-preset-chips"></div>
+              </div>
+            </div>
           </div>
         </section>
       </div>
@@ -1015,7 +1503,7 @@
         token: 'eyJhbGciOiJSUzI1NiJ9.eyJidXNpbmVzc0lkIjoiUExCV1g1WFlHUTJCM0dQN0lOOFEiLCJ3ZWJjaGF0SWQiOiJVVE43RUgyQ1ROIiwic3RhYmxlIjoic3RhYmxlMyIsInNndGVtcCI6InNnNCIsIndlYmNoYXRWZXJzaW9uIjoiMS4wLjAiLCJpYXQiOjE3ODQzMTQ5NTksImlzcyI6ImJvdG1ha2VyLXdlYmNoYXRjb3JlIiwiZXhwIjoxOTQxOTk0OTU5fQ.OhEn3iNL_Xh08V2Nw9SU_vnJzbRvSXSTgFyLw1L-wGCtJZU1tXC8vrotJJGv_mCz_PD9_COYfL09dngLOeLAFjATTSrsFRhyVsinjTju1f8cq9Fnh97uiu6KQkv7NrYbsxgokVisn5xJIsfnlNLLMQUPBdkIZy-skwhOcyKkCDZl5oJdYKiIoEtU_zYvXp2l7SgdEptzqRBGYOZal2q8bs1tmG0NnD5koBVe-7QlrcyEjEZ3tzt2JQCzYKfxn1c_Xld9GKaHJxEmmSKQZNnIiRCVHShD_vdigBR_ouOcfqNElt53L1bwkAN7pz7-lBDlN_uiWF8UAbTprrHVjX9r5w'
       },
       {
-        orquestador: 'Orq - BAX TEST GCBA',
+        orquestador: 'Orq - BAX PROD GCBA',
         webchat: 'BAX - App',
         webchatId: 'O1SX0HK3J4',
         palette: 'lila',
@@ -1042,11 +1530,43 @@
     // Placeholders that represent media rather than literal text.
     const MEDIA_PLACEHOLDERS = ['__image__', '__file__', '__audio__', '__video__'];
 
+    // Preset locations for quick geo testing (CABA + one outside, to exercise geofences).
+    const LOCATION_PRESETS = [
+      { label: 'Obelisco', lat: -34.603722, lon: -58.381592 },
+      { label: 'Casa Rosada', lat: -34.608056, lon: -58.370278 },
+      { label: 'Congreso', lat: -34.609722, lon: -58.392500 },
+      { label: 'Plaza Italia', lat: -34.580833, lon: -58.421111 },
+      { label: 'Retiro', lat: -34.591944, lon: -58.374167 },
+      { label: 'La Plata (fuera de CABA)', lat: -34.921389, lon: -57.954444 }
+    ];
+
+    // localStorage key + cap for the location chips.
+    const RECENT_LOC_KEY = 'baxbm:recentLocations';
+    const RECENT_LOC_MAX = 6;
+
+    // Recording containers in order of preference. ogg/opus is what WhatsApp voice
+    // notes use (Firefox), webm/opus is Chrome/Edge's native, mp4/aac is Safari's
+    // only option. `mime` goes to MediaRecorder, `fileType` to the uploaded File —
+    // the codecs parameter is dropped there to keep the Content-Type clean, and it
+    // must stay `audio/*` or sendMedia won't route it to AUDIOS_URLS.
+    const AUDIO_FORMATS = [
+      { mime: 'audio/ogg;codecs=opus', fileType: 'audio/ogg', ext: 'ogg' },
+      { mime: 'audio/webm;codecs=opus', fileType: 'audio/webm', ext: 'webm' },
+      { mime: 'audio/webm', fileType: 'audio/webm', ext: 'webm' },
+      { mime: 'audio/mp4', fileType: 'audio/mp4', ext: 'm4a' }
+    ];
+
+    // Auto-stop guard so a forgotten recording can't grow unbounded.
+    const MAX_RECORDING_MS = 120000;
+    // Anything shorter than this is a mis-tap, not a message.
+    const MIN_RECORDING_MS = 600;
+
     // ── Resolve optional overrides from URL params ──
     const params = new URLSearchParams(window.location.search);
     const prefillBaid = (params.get('baid') || '').trim();
     const channelParam = (params.get('channel') || '').trim();
     const tokenOverride = (params.get('token') || '').trim();
+    const prefillLoc = (params.get('loc') || '').trim();
 
     // ── DOM refs ──
     const startView = document.getElementById('start-view');
@@ -1066,6 +1586,22 @@
     const recentWrap = document.getElementById('recent-baids');
     const recentChips = document.getElementById('recent-chips');
     const channelSelect = document.getElementById('channel');
+    const locationBtn = document.getElementById('location-btn');
+    const locationSheet = document.getElementById('location-sheet');
+    const sheetCloseBtn = document.getElementById('sheet-close-btn');
+    const gpsBtn = document.getElementById('gps-btn');
+    const locInput = document.getElementById('loc-input');
+    const locSendBtn = document.getElementById('loc-send-btn');
+    const locFeedback = document.getElementById('loc-feedback');
+    const locRecentGroup = document.getElementById('loc-recent-group');
+    const locRecentChips = document.getElementById('loc-recent-chips');
+    const locPresetChips = document.getElementById('loc-preset-chips');
+    const composerEl = document.querySelector('.composer');
+    const micBtn = document.getElementById('mic-btn');
+    const recCancelBtn = document.getElementById('rec-cancel-btn');
+    const recSendBtn = document.getElementById('rec-send-btn');
+    const recTime = document.getElementById('rec-time');
+    const recLevelFill = document.getElementById('rec-level-fill');
 
     let webChatCore = null;
     let myCustomerId = null;
@@ -1074,6 +1610,17 @@
     let waitStart = null;      // performance.now() when the user last sent (to time the bot reply)
     let liveTimer = null;      // interval that updates the live seconds counter
     const seenIds = new Set(); // de-dupe messages by _id_
+
+    // ── Mic recording state ──
+    let mediaRecorder = null;
+    let mediaStream = null;
+    let recordedChunks = [];
+    let recordFormat = null;   // the AUDIO_FORMATS entry in use
+    let recordStart = null;
+    let recordTimer = null;
+    let recordCancelled = false;
+    let meterCtx = null;
+    let meterRaf = null;
 
     chatName.textContent = BOT_NAME;
     if (prefillBaid) baidInput.value = prefillBaid;
@@ -1170,6 +1717,9 @@
       composerInput.disabled = !connected;
       sendBtn.disabled = !connected;
       attachBtn.disabled = !connected;
+      locationBtn.disabled = !connected;
+      micBtn.disabled = !connected;
+      if (!connected) stopRecording(true);
     }
 
     function addUserBubble(text) {
@@ -1337,6 +1887,12 @@
         img.src = URL.createObjectURL(file);
         img.alt = file.name;
         bubble.appendChild(img);
+      } else if (file.type.startsWith('audio/')) {
+        // Play back locally from the blob — the uploaded URL isn't known yet.
+        const a = document.createElement('audio');
+        a.src = URL.createObjectURL(file);
+        a.controls = true;
+        bubble.appendChild(a);
       } else {
         const att = document.createElement('div');
         att.className = 'attachment';
@@ -1376,6 +1932,486 @@
         console.error('sendMedia failed', err);
         addErrorBubble('No se pudo enviar el archivo.');
       });
+    }
+
+    // ── Voice notes: record from the mic and send via sendMedia ──
+    // The recorded Blob has to be wrapped in a File: FormData names a raw Blob
+    // "blob" (no extension), and sendMedia keys off file.type to decide between
+    // AUDIOS_URLS and the generic FILES_URLS bucket.
+
+    function pickAudioFormat() {
+      if (typeof MediaRecorder === 'undefined') return null;
+      if (typeof MediaRecorder.isTypeSupported !== 'function') {
+        return { mime: '', fileType: 'audio/webm', ext: 'webm' };
+      }
+      const supported = AUDIO_FORMATS.find((f) => MediaRecorder.isTypeSupported(f.mime));
+      // Fall back to the browser's own default container if none matched.
+      return supported || { mime: '', fileType: 'audio/webm', ext: 'webm' };
+    }
+
+    function micErrorMessage(err) {
+      switch (err && err.name) {
+        case 'NotAllowedError':
+        case 'SecurityError':
+          return 'Permiso de micrófono denegado. Habilitalo desde el candado de la barra de direcciones.';
+        case 'NotFoundError':
+        case 'OverconstrainedError':
+          return 'No se encontró ningún micrófono disponible.';
+        case 'NotReadableError':
+          return 'El micrófono está siendo usado por otra aplicación.';
+        default:
+          return 'No se pudo acceder al micrófono: ' + ((err && err.message) || 'error desconocido') + '.';
+      }
+    }
+
+    function formatDuration(ms) {
+      const total = Math.floor(ms / 1000);
+      const m = Math.floor(total / 60);
+      const s = total % 60;
+      return m + ':' + (s < 10 ? '0' + s : s);
+    }
+
+    async function startRecording() {
+      if (!webChatCore || mediaRecorder) return;
+
+      const format = pickAudioFormat();
+      if (!format) {
+        addErrorBubble('Este navegador no soporta grabación de audio (falta MediaRecorder).');
+        return;
+      }
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        addErrorBubble('El micrófono necesita https o localhost (abriendo el archivo directamente también funciona).');
+        return;
+      }
+
+      micBtn.disabled = true;
+      try {
+        mediaStream = await navigator.mediaDevices.getUserMedia({
+          audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }
+        });
+      } catch (err) {
+        console.error('getUserMedia failed', err);
+        addErrorBubble(micErrorMessage(err));
+        return;
+      } finally {
+        micBtn.disabled = false;
+      }
+
+      try {
+        mediaRecorder = new MediaRecorder(mediaStream, format.mime ? { mimeType: format.mime } : undefined);
+      } catch (err) {
+        releaseStream();
+        console.error('MediaRecorder failed', err);
+        addErrorBubble('No se pudo iniciar la grabación: ' + ((err && err.message) || err));
+        return;
+      }
+
+      recordFormat = format;
+      recordedChunks = [];
+      recordCancelled = false;
+
+      mediaRecorder.addEventListener('dataavailable', (e) => {
+        if (e.data && e.data.size) recordedChunks.push(e.data);
+      });
+      mediaRecorder.addEventListener('stop', finishRecording);
+
+      mediaRecorder.start();
+      recordStart = performance.now();
+      composerEl.classList.add('recording');
+      recTime.textContent = '0:00';
+      startLevelMeter();
+
+      recordTimer = setInterval(() => {
+        if (recordStart == null) return;
+        const ms = performance.now() - recordStart;
+        recTime.textContent = formatDuration(ms);
+        if (ms >= MAX_RECORDING_MS) stopRecording(false); // hit the cap -> send what we have
+      }, 100);
+    }
+
+    function stopRecording(cancel) {
+      if (!mediaRecorder) return;
+      recordCancelled = !!cancel;
+      try {
+        mediaRecorder.stop(); // 'stop' fires finishRecording, which does the cleanup
+      } catch (err) {
+        console.error('MediaRecorder.stop failed', err);
+        finishRecording();
+      }
+    }
+
+    function finishRecording() {
+      // Guard against a double run: stopRecording() calls this directly when
+      // MediaRecorder.stop() throws, and the 'stop' event may still fire after.
+      if (recordStart == null) return;
+
+      const chunks = recordedChunks;
+      const format = recordFormat;
+      const cancelled = recordCancelled;
+      const elapsed = recordStart != null ? performance.now() - recordStart : 0;
+
+      // Tear everything down first so a failure below can't leave the mic hot.
+      recordedChunks = [];
+      recordFormat = null;
+      recordStart = null;
+      mediaRecorder = null;
+      clearInterval(recordTimer);
+      recordTimer = null;
+      stopLevelMeter();
+      releaseStream();
+      composerEl.classList.remove('recording');
+      recLevelFill.style.transform = 'scaleX(0)';
+
+      if (cancelled) return;
+      if (!chunks.length) {
+        addErrorBubble('No se grabó audio.');
+        return;
+      }
+      if (elapsed < MIN_RECORDING_MS) {
+        addErrorBubble('La grabación fue demasiado corta.');
+        return;
+      }
+
+      const blob = new Blob(chunks, { type: format.fileType });
+      const file = new File([blob], 'audio-' + Date.now() + '.' + format.ext, { type: format.fileType });
+      sendFile(file);
+    }
+
+    function releaseStream() {
+      if (!mediaStream) return;
+      // Stopping every track is what clears the browser's "recording" indicator.
+      mediaStream.getTracks().forEach((t) => t.stop());
+      mediaStream = null;
+    }
+
+    // Cosmetic input-level bar: proves the mic is actually picking up sound.
+    // The analyser is deliberately not wired to the destination — that would
+    // loop the mic back through the speakers.
+    function startLevelMeter() {
+      try {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx || !mediaStream) return;
+        meterCtx = new Ctx();
+        const analyser = meterCtx.createAnalyser();
+        analyser.fftSize = 512;
+        meterCtx.createMediaStreamSource(mediaStream).connect(analyser);
+        const data = new Uint8Array(analyser.frequencyBinCount);
+        const tick = () => {
+          analyser.getByteFrequencyData(data);
+          let sum = 0;
+          for (let i = 0; i < data.length; i++) sum += data[i];
+          const level = Math.min(1, (sum / data.length) / 70);
+          recLevelFill.style.transform = 'scaleX(' + level.toFixed(3) + ')';
+          meterRaf = requestAnimationFrame(tick);
+        };
+        tick();
+      } catch (err) {
+        console.warn('level meter unavailable', err);
+      }
+    }
+
+    function stopLevelMeter() {
+      if (meterRaf) cancelAnimationFrame(meterRaf);
+      meterRaf = null;
+      if (meterCtx) {
+        try {
+          const closing = meterCtx.close();
+          if (closing && closing.catch) closing.catch(() => { /* already closed */ });
+        } catch (_) { /* ignore */ }
+        meterCtx = null;
+      }
+    }
+
+    // Mic and send share a slot: the mic shows while the input is empty.
+    function updateComposerMode() {
+      const hasText = composerInput.value.trim().length > 0;
+      sendBtn.hidden = !hasText;
+      micBtn.hidden = hasText;
+    }
+
+    // ── Location as user input (via webchatcore.sendLocation) ──
+    // The library ships sendLocation(lat, lon) since v1.6: it emits a
+    // LOCATION_SENT intent postback with the coordinates as StringEntity.
+
+    // Coordinate shapes we accept, most specific first. `!3d/!4d` holds the exact
+    // place in a Maps "place" URL, while `@` is only the viewport centre — so it wins.
+    const COORD_NUM = '(-?\\d+(?:\\.\\d+)?)';
+    const COORD_PATTERNS = [
+      new RegExp('!3d' + COORD_NUM + '!4d' + COORD_NUM),
+      new RegExp('[?&](?:q|query|ll|sll|daddr|destination|center)=' + COORD_NUM + '(?:%2C|,)\\s*' + COORD_NUM, 'i'),
+      new RegExp('@' + COORD_NUM + '\\s*,\\s*' + COORD_NUM),
+      new RegExp('^geo:' + COORD_NUM + '\\s*,\\s*' + COORD_NUM, 'i'),
+      new RegExp('^' + COORD_NUM + '\\s*[,;]\\s*' + COORD_NUM + '$'),
+      new RegExp('^' + COORD_NUM + '\\s+' + COORD_NUM + '$')
+    ];
+
+    function isValidCoords(lat, lon) {
+      return Number.isFinite(lat) && Number.isFinite(lon) &&
+        Math.abs(lat) <= 90 && Math.abs(lon) <= 180;
+    }
+
+    // Pull a {lat, lon} pair out of raw text (bare coordinates or a Maps URL).
+    // Returns the first in-range match; if every match is out of range, returns
+    // the first one anyway so the caller can report a range error instead of a
+    // generic "couldn't parse". Returns null when nothing looks like a pair.
+    function extractCoords(text) {
+      const s = String(text || '').trim();
+      if (!s) return null;
+      let fallback = null;
+      for (const re of COORD_PATTERNS) {
+        const m = s.match(re);
+        if (!m) continue;
+        const pair = { lat: Number(m[1]), lon: Number(m[2]) };
+        if (isValidCoords(pair.lat, pair.lon)) return pair;
+        if (!fallback) fallback = pair;
+      }
+      return fallback;
+    }
+
+    // Short Maps links can't be expanded here: following the redirect is a
+    // cross-origin request the browser blocks.
+    function isShortMapsLink(s) {
+      return /(?:maps\.app\.goo\.gl|goo\.gl\/maps|g\.co\/kgs)/i.test(s);
+    }
+
+    function showLocFeedback(msg, kind) {
+      locFeedback.textContent = msg;
+      locFeedback.classList.toggle('info', kind === 'info');
+      locFeedback.hidden = false;
+    }
+
+    function clearLocFeedback() {
+      locFeedback.hidden = true;
+      locFeedback.textContent = '';
+      locFeedback.classList.remove('info');
+    }
+
+    function openLocationSheet() {
+      if (!webChatCore) return;
+      clearLocFeedback();
+      renderLocationChips();
+      locationSheet.hidden = false;
+      if (!geoAvailable) {
+        showLocFeedback(
+          'El GPS del navegador necesita https o localhost (abriendo el archivo directamente también funciona). Cargá las coordenadas a mano.',
+          'info'
+        );
+      }
+      // Don't autofocus on touch devices: the keyboard would cover the chips.
+      if (!window.matchMedia('(pointer: coarse)').matches) locInput.focus();
+    }
+
+    function closeLocationSheet() {
+      locationSheet.hidden = true;
+      clearLocFeedback();
+    }
+
+    function geoErrorMessage(err) {
+      switch (err && err.code) {
+        case 1:
+          return 'Permiso denegado. Habilitá la ubicación desde el candado de la barra de direcciones y volvé a intentar.';
+        case 2:
+          return 'No se pudo determinar la ubicación (sin señal de GPS o de red). Probá cargándola a mano.';
+        case 3:
+          return 'La ubicación tardó demasiado. Probá de nuevo o cargala a mano.';
+        default:
+          return 'No se pudo obtener la ubicación: ' + ((err && err.message) || 'error desconocido') + '.';
+      }
+    }
+
+    function useCurrentPosition() {
+      if (!navigator.geolocation) {
+        showLocFeedback('Este navegador no expone geolocalización.');
+        return;
+      }
+      clearLocFeedback();
+      const label = gpsBtn.textContent;
+      gpsBtn.disabled = true;
+      gpsBtn.textContent = 'Obteniendo ubicación…';
+      const restore = () => {
+        gpsBtn.disabled = false;
+        gpsBtn.textContent = label;
+      };
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          restore();
+          sendLocationMsg(pos.coords.latitude, pos.coords.longitude, 'Mi ubicación actual');
+        },
+        (err) => {
+          restore();
+          showLocFeedback(geoErrorMessage(err));
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 0 }
+      );
+    }
+
+    function submitManualLocation() {
+      const raw = locInput.value.trim();
+      if (!raw) {
+        showLocFeedback('Pegá coordenadas o un link de Google Maps.');
+        return;
+      }
+      const loc = extractCoords(raw);
+      if (!loc) {
+        showLocFeedback(isShortMapsLink(raw)
+          ? 'Los links cortos de Maps no se pueden resolver desde el navegador. Abrilo y pegá acá la URL larga (la que tiene @lat,lon).'
+          : 'No pude interpretar eso como coordenadas. Usá "-34.6037, -58.3816" o una URL larga de Google Maps.');
+        return;
+      }
+      if (!isValidCoords(loc.lat, loc.lon)) {
+        showLocFeedback('Coordenadas fuera de rango: la latitud va de -90 a 90 y la longitud de -180 a 180.');
+        return;
+      }
+      locInput.value = '';
+      sendLocationMsg(loc.lat, loc.lon, null);
+    }
+
+    async function sendLocationMsg(lat, lon, label) {
+      if (!webChatCore) return;
+      // sendLocation takes strings; fixing the precision keeps float noise out
+      // of the payload the bot receives.
+      const latS = Number(lat).toFixed(6);
+      const lonS = Number(lon).toFixed(6);
+      closeLocationSheet();
+      addUserLocationBubble(latS, lonS, label);
+      saveRecentLocation({ label: label || latS + ', ' + lonS, lat: latS, lon: lonS });
+      waitStart = performance.now();
+      showTyping();
+      try {
+        await webChatCore.sendLocation(latS, lonS);
+      } catch (err) {
+        hideTyping();
+        console.error('sendLocation failed', err);
+        addErrorBubble('No se pudo enviar la ubicación.');
+      }
+    }
+
+    function addUserLocationBubble(lat, lon, label) {
+      const row = document.createElement('div');
+      row.className = 'row me';
+      const bubble = document.createElement('div');
+      bubble.className = 'bubble';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'location';
+
+      const icon = document.createElement('span');
+      icon.className = 'loc-icon';
+      icon.textContent = '📍';
+      wrap.appendChild(icon);
+
+      const body = document.createElement('div');
+      if (label) {
+        const l = document.createElement('div');
+        l.className = 'loc-label';
+        l.textContent = label;
+        body.appendChild(l);
+      }
+      const coords = document.createElement('div');
+      coords.className = 'loc-coords';
+      coords.textContent = lat + ', ' + lon;
+      body.appendChild(coords);
+
+      const link = document.createElement('a');
+      link.className = 'loc-link';
+      link.href = 'https://www.google.com/maps?q=' + lat + ',' + lon;
+      link.target = '_blank';
+      link.rel = 'noopener';
+      link.textContent = 'Ver en el mapa';
+      body.appendChild(link);
+
+      wrap.appendChild(body);
+      bubble.appendChild(wrap);
+      row.appendChild(bubble);
+      messagesEl.appendChild(row);
+      scrollToBottom();
+    }
+
+    // ── Recent locations (persisted in localStorage, same shape as recent baids) ──
+    function loadRecentLocations() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(RECENT_LOC_KEY) || '[]');
+        return Array.isArray(arr)
+          ? arr.filter((x) => x && isValidCoords(Number(x.lat), Number(x.lon)))
+          : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function persistRecentLocations(arr) {
+      try {
+        localStorage.setItem(RECENT_LOC_KEY, JSON.stringify(arr.slice(0, RECENT_LOC_MAX)));
+      } catch (_) {
+        /* storage unavailable (private mode / some file:// setups) -> ignore */
+      }
+    }
+
+    function locKey(loc) {
+      return loc.lat + '|' + loc.lon;
+    }
+
+    function saveRecentLocation(loc) {
+      const key = locKey(loc);
+      const arr = loadRecentLocations().filter((x) => locKey(x) !== key);
+      arr.unshift(loc);
+      persistRecentLocations(arr);
+      renderLocationChips();
+    }
+
+    function removeRecentLocation(key) {
+      persistRecentLocations(loadRecentLocations().filter((x) => locKey(x) !== key));
+      renderLocationChips();
+    }
+
+    function makeLocChip(label, onPick, onRemove) {
+      const chip = document.createElement('div');
+      chip.className = onRemove ? 'loc-chip' : 'loc-chip no-remove';
+
+      const text = document.createElement('span');
+      text.className = 'chip-text';
+      text.textContent = label;
+      text.title = label;
+      text.addEventListener('click', onPick);
+      chip.appendChild(text);
+
+      if (onRemove) {
+        const remove = document.createElement('button');
+        remove.className = 'chip-remove';
+        remove.type = 'button';
+        remove.innerHTML = '&times;';
+        remove.title = 'Quitar';
+        remove.addEventListener('click', (e) => {
+          e.stopPropagation();
+          onRemove();
+        });
+        chip.appendChild(remove);
+      }
+      return chip;
+    }
+
+    function renderLocationChips() {
+      const recents = loadRecentLocations();
+      locRecentGroup.hidden = recents.length === 0;
+      locRecentChips.innerHTML = '';
+      recents.forEach((loc) => {
+        const key = locKey(loc);
+        locRecentChips.appendChild(makeLocChip(
+          '📍 ' + loc.label,
+          () => sendLocationMsg(loc.lat, loc.lon, loc.label),
+          () => removeRecentLocation(key)
+        ));
+      });
+
+      // Presets are static -> build them once.
+      if (!locPresetChips.childElementCount) {
+        LOCATION_PRESETS.forEach((p) => {
+          locPresetChips.appendChild(makeLocChip(
+            '📍 ' + p.label,
+            () => sendLocationMsg(p.lat, p.lon, p.label)
+          ));
+        });
+      }
     }
 
     // Render a bot message object (as delivered by webchatcore's onMessage
@@ -1461,10 +2497,15 @@
         const opts = document.createElement('div');
         opts.className = 'options';
         options.forEach((opt) => {
-          if (!opt || opt.value === '' || opt.value == null) return; // skip empty (e.g. element_share)
+          if (!opt) return;
+          // Location pills arrive as {itemType:'location', value:''}, so they need
+          // their own label and must bypass the empty-value guard below — otherwise
+          // the button the bot asked for is silently dropped.
+          const isLocation = opt.itemType === 'location';
+          if (!isLocation && (opt.value === '' || opt.value == null)) return; // skip empty (e.g. element_share)
           const btn = document.createElement('button');
           btn.className = 'opt';
-          btn.textContent = opt.value;
+          btn.textContent = isLocation ? '📍 Compartir ubicación' : opt.value;
           btn.addEventListener('click', () => handleOption(opt));
           opts.appendChild(btn);
         });
@@ -1491,8 +2532,11 @@
         case 'phone_number':
           window.open('tel:' + opt._id_, '_self');
           break;
+        case 'location':
+          openLocationSheet();
+          break;
         default:
-          // postback / location / anything else: send the option label as a message.
+          // postback / anything else: send the option label as a message.
           addUserBubble(opt.value);
           if (webChatCore) {
             waitStart = performance.now();
@@ -1578,6 +2622,7 @@
       if (!text || !webChatCore) return;
       addUserBubble(text);
       composerInput.value = '';
+      updateComposerMode();
       waitStart = performance.now();
       try {
         webChatCore.sendMessage(text);
@@ -1596,9 +2641,12 @@
       myCustomerId = null;
       waitStart = null;
       hideTyping();
+      closeLocationSheet();
+      stopRecording(true);
       seenIds.clear();
       messagesEl.innerHTML = '';
       composerInput.value = '';
+      updateComposerMode();
       fileInput.value = '';
       chatView.hidden = true;
       startView.hidden = false;
@@ -1615,6 +2663,10 @@
     composerInput.addEventListener('keydown', (e) => {
       if (e.key === 'Enter') sendCurrentMessage();
     });
+    composerInput.addEventListener('input', updateComposerMode);
+    micBtn.addEventListener('click', startRecording);
+    recSendBtn.addEventListener('click', () => stopRecording(false));
+    recCancelBtn.addEventListener('click', () => stopRecording(true));
     attachBtn.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', () => {
       Array.from(fileInput.files || []).forEach(sendFile);
@@ -1625,6 +2677,35 @@
       applyPalette(ch.palette);
       saveLastChannelId(ch.webchatId);
     });
+
+    // ── Location sheet events ──
+    locationBtn.addEventListener('click', openLocationSheet);
+    sheetCloseBtn.addEventListener('click', closeLocationSheet);
+    locationSheet.addEventListener('click', (e) => {
+      if (e.target === locationSheet) closeLocationSheet(); // backdrop only
+    });
+    gpsBtn.addEventListener('click', useCurrentPosition);
+    locSendBtn.addEventListener('click', submitManualLocation);
+    locInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') submitManualLocation();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      if (!locationSheet.hidden) closeLocationSheet();
+      else if (mediaRecorder) stopRecording(true);
+    });
+
+    // Geolocation requires a secure context. file:// and localhost qualify;
+    // plain http:// on a LAN IP does not — there, only manual entry works.
+    const geoAvailable = !!(navigator.geolocation && window.isSecureContext);
+    if (!geoAvailable) gpsBtn.disabled = true;
+    if (prefillLoc) locInput.value = prefillLoc;
+
+    // Start with the mic in the send slot (the input is empty on load).
+    updateComposerMode();
+
+    // Never leave the mic open if the tab goes away mid-recording.
+    window.addEventListener('pagehide', () => stopRecording(true));
 
     // Populate channels + restore last selection & palette on load.
     populateChannels();
