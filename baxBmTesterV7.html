@@ -1492,8 +1492,11 @@
     <div class="phone-home-bar"></div>
   </div>
 
-  <!-- WebChat Core library (public build — no local dependencies) -->
-  <script src="dist/webchatcore.bundle.js"></script>
+  <!-- WebChat Core library (public build — no local dependencies).
+       Must stay absolute: this tester is also published to GitHub Pages, where
+       dist/ does not exist. Swap for the local line below to test a local build. -->
+  <script src="https://storage.googleapis.com/m-infra.appspot.com/public/botmaker/webchatcore/webchatcore-v1.6.js"></script>
+  <!-- <script src="dist/webchatcore.bundle.js"></script> -->
 
   <script>
     // ─────────────────────────────────────────────────────────────
