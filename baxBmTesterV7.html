@@ -2608,7 +2608,8 @@
         webChatCore = await BotmakerWebchatCore.createWithJWT({
           webchatCoreToken: token,
           initVars: {
-            [INIT_VAR_NAME]: baid
+            [INIT_VAR_NAME]: baid,
+            userSessionHash: 'QWEUYQWUYEQWUIE23784621'
           },
           onConnection: (clientToken, customerId, firstMessages) => {
             myCustomerId = customerId || null;
